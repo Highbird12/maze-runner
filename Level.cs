@@ -17,7 +17,15 @@ namespace maze_runner
 
         public void Reset()
         {
-            // TODO: make Map a fresh COPY of original 
+            Map = new char[original.GetLength(0), original.GetLength(1)];
+            for (int y = 0; y < original.GetLength(0); y++)
+            {
+                for (int x = 0; x < original.GetLength(1); x++)
+                {
+                    Map[y, x] = original[y, x];
+                }
+            }
+           
         }
     }
 }
