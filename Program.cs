@@ -149,8 +149,6 @@ namespace maze_runner
         {
             int newX = player.X + dx;
             int newY = player.Y + dy;
-
-            // blocked moves are not counted
             if (!CanMove(newX, newY))
             {
                 return;
