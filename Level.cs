@@ -11,8 +11,28 @@ namespace maze_runner
         public Level(string[] lines)
         {
             original = new char[lines.Length, lines[0].Length];
-            
-         
+            for (int y = 0; y < lines.Length; y++)
+            {
+                for (int x = 0; x < lines[0].Length; x++)
+                {
+                    original[y, x] = lines[y][x];
+                }
+            }
+            StartX = -1;
+            StartY = -1;
+            for (int y = 0; y < lines.Length; y++)
+            {
+                for (int x = 0; x < lines[0].Length; x++)
+                {
+                    if (original[y, x] == 'S')
+                    {
+                        StartX = x;
+                        StartY = y;
+                    }
+                }
+            }
+            Reset();
+
         }
 
         public void Reset()
