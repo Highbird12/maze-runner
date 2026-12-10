@@ -32,8 +32,5 @@ namespace maze_runner
         {
             return new Level(maps[index]);
         }
-
-       
-
     }
 }
