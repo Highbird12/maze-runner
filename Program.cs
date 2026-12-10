@@ -5,16 +5,14 @@ namespace maze_runner
 {
     internal class Program
     {
-        static Level level;
+        static Level level = null!;
         static Player player = new Player();
         static int currentLevel = 0;
         static int[] movesPerLevel = new int[Levels.Count];
         static bool gameCompleted;
-
         static void Main(string[] args)
         {
             LoadLevel(currentLevel);
-
             bool running = true;
             while (running && !gameCompleted)
             {
@@ -23,7 +21,6 @@ namespace maze_runner
                 {
                     break;
                 }
-
                 switch (key)
                 {
                     case ConsoleKey.W:
@@ -39,14 +36,13 @@ namespace maze_runner
                         TryMove(1, 0);
                         break;
                     case ConsoleKey.R:
-                        level.Reset();
-                        player.Reset(level.StartX, level.StartY);
+                        LoadLevel(currentLevel);
                         break;
+                    case ConsoleKey.Q:
                     case ConsoleKey.Escape:
                         running = false;
                         break;
                 }
-               
             }
         }
 
@@ -54,14 +50,12 @@ namespace maze_runner
         {
             level = Levels.Get(index);
             player.Reset(level.StartX, level.StartY);
-            
         }
 
         static void Draw()
         {
             ClearConsole();
-            Console.WriteLine($"Level: {currentLevel + 1} | Moves: {player.Moves}");
-
+            Console.WriteLine($"MAZE   Level: {currentLevel + 1}/{Levels.Count}   Moves: {player.Moves}");
             for (int row = 0; row < level.Map.GetLength(0); row++)
             {
                 for (int col = 0; col < level.Map.GetLength(1); col++)
@@ -71,10 +65,10 @@ namespace maze_runner
                 Console.WriteLine();
             }
 
-            Console.WriteLine($"Key: {(player.HasKey ? "YES" : "NO")} | Door: {(player.HasKey ? "OPEN" : "LOCKED")}");
-            Console.WriteLine("Controls: W/A/S/D to move | R to restart | Esc to quit");
+            Console.WriteLine($"Key: {(player.HasKey ? "YES" : "NO")} | Door: {(player.DoorOpened ? "OPEN" : "LOCKED")}");
+            Console.WriteLine("WASD: Move | R: Restart | Q: Exit");
+            Console.WriteLine("P - player; S - start; K - key; D - door; E - exit; # - wall");
         }
-
         static void ClearConsole()
         {
             if (Console.IsOutputRedirected)
@@ -91,7 +85,6 @@ namespace maze_runner
                 Console.WriteLine();
             }
         }
-
         static bool TryReadKey(out ConsoleKey key)
         {
             if (!Console.IsInputRedirected)
@@ -99,7 +92,6 @@ namespace maze_runner
                 key = Console.ReadKey(true).Key;
                 return true;
             }
-
             while (true)
             {
                 int input = Console.Read();
@@ -126,6 +118,9 @@ namespace maze_runner
                     case 'R':
                         key = ConsoleKey.R;
                         return true;
+                    case 'Q':
+                        key = ConsoleKey.Q;
+                        return true;
                     case '\u001b':
                         key = ConsoleKey.Escape;
                         return true;
@@ -133,32 +128,50 @@ namespace maze_runner
             }
         }
 
+        static bool CanMove(int x, int y)
+        {
+            if (x < 0 || x >= level.Map.GetLength(1) ||
+                y < 0 || y >= level.Map.GetLength(0))
+            {
+                return false;
+            }
+
+            char tile = level.Map[y, x];
+
+            if (tile == '#') return false;
+            if (tile == 'D' && !player.HasKey) return false;
+            if (tile == 'E' && !player.DoorOpened) return false;
+
+            return true;
+        }
+
         static void TryMove(int dx, int dy)
         {
             int newX = player.X + dx;
             int newY = player.Y + dy;
 
-            if (newX < 0 || newX >= level.Map.GetLength(1) ||
-                newY < 0 || newY >= level.Map.GetLength(0))
+            // blocked moves are not counted
+            if (!CanMove(newX, newY))
             {
                 return;
             }
 
             char destination = level.Map[newY, newX];
-            if (destination == '#' ||
-                (destination == 'D' && !player.HasKey) ||
-                (destination == 'E' && !player.HasKey))
-            {
-                return;
-            }
 
             player.X = newX;
             player.Y = newY;
             player.Moves++;
-            
+
             if (destination == 'K')
             {
                 player.HasKey = true;
+                level.Map[newY, newX] = '.';     
+            }
+            else if (destination == 'D')
+            {
+                player.HasKey = false;          
+                player.DoorOpened = true;
+                level.Map[newY, newX] = '.';    
             }
             else if (destination == 'E')
             {
