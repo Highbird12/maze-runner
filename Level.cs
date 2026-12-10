@@ -3,7 +3,7 @@ namespace maze_runner
     public class Level
     {
         private char[,] original;   //restart
-        public char[,] Map { get; private set; }   // workin map
+        public char[,] Map { get; private set; } = null!;   // workin map
 
         public int StartX { get; private set; }
         public int StartY { get; private set; }
