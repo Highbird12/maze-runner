@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 
 namespace maze_runner
 {
@@ -17,8 +18,12 @@ namespace maze_runner
             while (running)
             {
                 Draw();
-                ConsoleKeyInfo key = Console.ReadKey(true);
-                switch (key.Key)
+                if (!TryReadKey(out ConsoleKey key))
+                {
+                    break;
+                }
+
+                switch (key)
                 {
                     case ConsoleKey.W:
                         TryMove(0, -1);
@@ -53,8 +58,78 @@ namespace maze_runner
 
         static void Draw()
         {
-            Console.Clear();
-           
+            ClearConsole();
+            Console.WriteLine($"Level: {currentLevel + 1} | Moves: {player.Moves}");
+
+            for (int row = 0; row < level.Map.GetLength(0); row++)
+            {
+                for (int col = 0; col < level.Map.GetLength(1); col++)
+                {
+                    Console.Write(row == player.Y && col == player.X ? 'P' : level.Map[row, col]);
+                }
+                Console.WriteLine();
+            }
+
+            Console.WriteLine($"Key: {(player.HasKey ? "YES" : "NO")} | Door: {(player.HasKey ? "OPEN" : "LOCKED")}");
+            Console.WriteLine("Controls: W/A/S/D to move | R to restart | Esc to quit");
+        }
+
+        static void ClearConsole()
+        {
+            if (Console.IsOutputRedirected)
+            {
+                Console.WriteLine();
+                return;
+            }
+            try
+            {
+                Console.Clear();
+            }
+            catch (IOException)
+            {
+                Console.WriteLine();
+            }
+        }
+
+        static bool TryReadKey(out ConsoleKey key)
+        {
+            if (!Console.IsInputRedirected)
+            {
+                key = Console.ReadKey(true).Key;
+                return true;
+            }
+
+            while (true)
+            {
+                int input = Console.Read();
+                if (input == -1)
+                {
+                    key = default;
+                    return false;
+                }
+
+                switch (char.ToUpperInvariant((char)input))
+                {
+                    case 'W':
+                        key = ConsoleKey.W;
+                        return true;
+                    case 'A':
+                        key = ConsoleKey.A;
+                        return true;
+                    case 'S':
+                        key = ConsoleKey.S;
+                        return true;
+                    case 'D':
+                        key = ConsoleKey.D;
+                        return true;
+                    case 'R':
+                        key = ConsoleKey.R;
+                        return true;
+                    case '\u001b':
+                        key = ConsoleKey.Escape;
+                        return true;
+                }
+            }
         }
 
         static void TryMove(int dx, int dy)
@@ -68,7 +143,22 @@ namespace maze_runner
 
         static void ShowEndScreen()
         {
-          
+            ClearConsole();
+            Console.WriteLine("Congratulations! You've completed all levels!");
+            Console.WriteLine("Moves per level:");
+            for (int i = 0; i <= 4; i++)
+            {
+                Task.Delay(100);
+                Console.WriteLine(""); 
+                Console.Write(".");
+            }
+            Console.WriteLine("Thinking");
+            for (int i = 0; i < 6; i++)
+            {
+                Task.Delay(100);
+                Console.Write(".");
+            }
+            Console.WriteLine("I dont get paid enough for this");
         }
     }
 }
