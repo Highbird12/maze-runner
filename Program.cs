@@ -9,13 +9,14 @@ namespace maze_runner
         static Player player = new Player();
         static int currentLevel = 0;
         static int[] movesPerLevel = new int[Levels.Count];
+        static bool gameCompleted;
 
         static void Main(string[] args)
         {
             LoadLevel(currentLevel);
 
             bool running = true;
-            while (running)
+            while (running && !gameCompleted)
             {
                 Draw();
                 if (!TryReadKey(out ConsoleKey key))
@@ -134,11 +135,50 @@ namespace maze_runner
 
         static void TryMove(int dx, int dy)
         {
-           
+            int newX = player.X + dx;
+            int newY = player.Y + dy;
+
+            if (newX < 0 || newX >= level.Map.GetLength(1) ||
+                newY < 0 || newY >= level.Map.GetLength(0))
+            {
+                return;
+            }
+
+            char destination = level.Map[newY, newX];
+            if (destination == '#' ||
+                (destination == 'D' && !player.HasKey) ||
+                (destination == 'E' && !player.HasKey))
+            {
+                return;
+            }
+
+            player.X = newX;
+            player.Y = newY;
+            player.Moves++;
+            
+            if (destination == 'K')
+            {
+                player.HasKey = true;
+            }
+            else if (destination == 'E')
+            {
+                NextLevel();
+            }
         }
 
         static void NextLevel()
         {
+            movesPerLevel[currentLevel] = player.Moves;
+
+            if (currentLevel + 1 < Levels.Count)
+            {
+                currentLevel++;
+                LoadLevel(currentLevel);
+                return;
+            }
+
+            gameCompleted = true;
+            ShowEndScreen();
         }
 
         static void ShowEndScreen()
