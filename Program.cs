@@ -199,16 +199,16 @@ namespace maze_runner
             ClearConsole();
             Console.WriteLine("Congratulations! You've completed all levels!");
             Console.WriteLine("Moves per level:");
+            Console.WriteLine("");
             for (int i = 0; i <= 4; i++)
             {
-                Task.Delay(100);
-                Console.WriteLine(""); 
+                Task.Delay(1000); 
                 Console.Write(".");
             }
             Console.WriteLine("Thinking");
             for (int i = 0; i < 6; i++)
             {
-                Task.Delay(100);
+                Task.Delay(1000);
                 Console.Write(".");
             }
             Console.WriteLine("I dont get paid enough for this");
